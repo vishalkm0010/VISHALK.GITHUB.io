@@ -1,0 +1,59 @@
+// Load existing events
+let events = JSON.parse(localStorage.getItem("events")) || [];
+
+function saveEvents() {
+    localStorage.setItem("events", JSON.stringify(events));
+}
+
+function displayEvents() {
+    const list = document.getElementById("eventList");
+    list.innerHTML = "";
+
+    events.forEach((event, index) => {
+        const item = document.createElement("li");
+        item.className = "event-item";
+        item.innerHTML = `
+            <strong>${event.name}</strong><br>
+            ${event.date} | ${event.start} - ${event.end}
+        `;
+        list.appendChild(item);
+    });
+}
+
+displayEvents();
+
+// Event Form Submit
+document.getElementById("eventForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const name = document.getElementById("eventName").value;
+    const date = document.getElementById("eventDate").value;
+    const start = document.getElementById("startTime").value;
+    const end = document.getElementById("endTime").value;
+
+    if (end <= start) {
+        alert("End time must be AFTER start time.");
+        return;
+    }
+
+    // Check for conflicting events
+    const conflict = events.some(ev =>
+        ev.date === date &&
+        !(
+            end <= ev.start ||   // New event ends before existing starts
+            start >= ev.end      // New event starts after existing ends
+        )
+    );
+
+    if (conflict) {
+        alert("Another event is already scheduled during this time!");
+        return;
+    }
+
+    // Add event
+    events.push({ name, date, start, end });
+    saveEvents();
+    displayEvents();
+
+    this.reset();
+});
